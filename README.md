@@ -4,57 +4,101 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | 8 Sep – 30 Nov 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat — every Meta campaign | 8 Sep – 1 Dec 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 30 Nov 2026: the September spend-limit block is long over, the
-account has spent ₹65,254.35 lifetime, and Air Light is now the whole story.**
+**Status as of 1 Dec 2026: delivery came back. The account has spent ₹66,734.45
+lifetime and Air Light is still the whole story.**
 
 The account spending limit that held delivery down at the September snapshot no
-longer binds — October took ₹18,477 and November ₹49,898. `STOP_REASON` is back
-to `None`.
+longer binds. Month by month, from `DAILY_ALL`:
+
+| Month | Spend | Days with delivery |
+|---|---|---|
+| September (from the 8th) | ₹14,406.77 | 17 of 23 |
+| October | ₹16,949.38 | 24 of 31 |
+| November | ₹35,119.12 | 28 of 30 |
+| December (1st, part-day) | ₹259.18 | 1 |
+
+`STOP_REASON` stays `None`.
+
+> **Correction.** The previous cut's README put October at ₹18,477 and November at
+> ₹49,898. Both were wrong, and neither reconciled against that same cut's own
+> `ACCOUNT_SPEND` of ₹65,254.35 — the three months as stated summed to ₹82,782.
+> The table above is computed from `DAILY_ALL` and sums to `ACCOUNT_SPEND`
+> exactly. The page itself was never affected; it never used those numbers.
 
 **Air Light is the largest thing on this account.** Four campaigns under that name
-have taken **₹42,496 for 79 purchases, ₹537.92 each** — more than the quiz, the
+have taken **₹43,976 for 80 purchases, ₹549.70 each** — more than the quiz, the
 clinic and Dream Bat put together. It is carried as a fourth `GROUPS` entry
 (`airlight`), so the account tiles price it in its own currency alongside the
 others. The page's own figures:
 
 | Line | Spend | Result | Each |
 |---|---|---|---|
-| Air Light | ₹42,496 | 79 purchases | **₹537.92** |
-| Z-Bat Clinic | ₹10,136 | 10 sessions | ₹1,013.57 |
+| Air Light | ₹43,976 | 80 purchases | **₹549.70** |
+| Z-Bat Clinic | ₹10,136 | 11 sessions | ₹921.43 |
 | AI Bat Fit Quiz | ₹6,693 | 1,019 leads | ₹6.57 |
 | Dream Bat | ₹5,930 | 2 sales | ₹2,964.99 |
 
-**The quiz has not spent a rupee since 21 September — now 70 days.** All three quiz
+The clinic gained an **eleventh** session this refresh without spending anything —
+late attribution onto days that are months old, which is why the whole window is
+re-pulled rather than appended to.
+
+**The quiz has not spent a rupee since 21 September — now 71 days.** All three quiz
 campaigns are still PAUSED at exactly ₹6,692.70 and 1,019 leads, with not even a
 late-attributed lead moving. `DAILY`, `REELS`, `PLACE` and `AGE` are therefore
 unchanged by this refresh; `DAILY` only gains zero rows so that its last row is
 still `SNAP_DAY`. The quiz remains the cheapest result on the account by two
 orders of magnitude, and it is switched off.
 
-**Delivery has stopped again, and this time the cause is not in Meta's hands.**
-Nothing has served since 29 Nov. One campaign (`Air Light · Purchase (Copy)`) is
-still ACTIVE carrying ₹1,500/day; the last day with any delivery was 28 Nov and it
-took **₹1.04**. The activity log is no longer empty: on **26 Nov at 9:49 am**
-Abhijeet Lenka moved that campaign's ad set from "Automatically bid for actions"
-to **"Optimize bid for actions" with a ₹400 bid cap** (Power Editor), and at
-7:13 am the same day switched `Copy 2` off from the iOS app. Delivery decayed
-immediately afterwards — ₹1,215 on the 26th, ₹175 on the 27th, ₹1.04 on the 28th,
-nothing since. **A bid cap set below what the auction is clearing at is the first
-thing to check.**
+**The late-November stall has resolved itself — the bid cap was a throttle, not a
+wall.** The previous cut reported delivery dead since 29 Nov and pointed at the
+₹400 bid cap set on `Air Light · Purchase (Copy)`'s ad set on **26 Nov at 9:49 am**
+(Abhijeet Lenka, Power Editor; `Copy 2` was switched off from the iOS app at
+7:13 am the same day). The decay was real — ₹1,215 on the 26th, ₹175 on the 27th,
+₹1.04 on the 28th, nothing on the 29th — but **the 30th took ₹1,220.92 for 5,643
+impressions and one purchase**, and 1 Dec is serving again (₹259.18 so far at the
+snapshot). So the campaign spent four days finding the auction at ₹400 rather than
+being locked out of it.
 
-Because the page cannot read the activity log, two hand-written sentences in the
-stop note had to go: it used to assert "Nobody paused anything — the activity log
-shows no status or budget change" and that a stop "is not a decision". Both are
-false now. The note states what the arrays show and points at the bid and budget
-settings instead of naming a cause it cannot see.
+It is still worth watching: ₹1,220.92 against a ₹1,500/day budget is the first
+full day it has used most of its allowance since the cap went on, and the two
+dead days in the middle of a live campaign are not free. If the pattern repeats,
+raise the cap.
+
+Because the page cannot read the activity log, it never names a cause it cannot
+see: the stop note states what the arrays show and points at the bid and budget
+settings. With the 30th and 1 Dec both serving, the trailing-dead-day detector
+finds no stop and the note does not render at all — as designed, it cleared itself.
 
 **Worth knowing:** the store pixel still records sales with no ad spend behind
 them. The shop keeps selling; it is the advertising that keeps stopping.
+
+## Two defects fixed in this refresh
+
+Both were introduced by the previous cut and are visible to the client:
+
+1. **Campaign and ad names rendered as `Air Light \u00b7 Purchase`.** The names in
+   `CAMPS`, `CAMPS_ALL` and `ADS_ALL` had been written with a doubled backslash, so
+   the JS string held a literal `\u00b7` instead of a `·`. Every row of the account
+   table and every creative table showed it. The arrays now carry the real
+   characters, as they did up to 29 Nov. **If you generate these arrays with a
+   script, do not `json.dumps` with `ensure_ascii=True` into a JS source file.**
+2. **The account table's total row disagreed with its own rows by ₹1,480.**
+   `ACCOUNT_SPEND` and `ALL_DAYS` are baked constants and had not been moved with
+   the data, so the footer showed the previous snapshot's total under eleven
+   refreshed rows. Both are now derived from `DAILY_ALL`: `ACCOUNT_SPEND` is the sum
+   of every row including `SNAP_DAY`, which is what makes it equal the sum of the
+   campaign rows, and `ALL_DAYS` runs 8 Sep – 1 Dec. **Move all four of
+   `SNAP_DAY`, `SNAP_TS`, `ACCOUNT_SPEND` and `ALL_DAYS` together, every time.**
+
+Two hand-written sentences that had gone stale were also made computed, so they
+cannot go stale again: the footer label said "All six" above eleven campaigns, and
+the result-column note named two fixed campaigns as blanks when only one still is
+(Dream Bat booked its first sale). Both now read off `CAMPS_ALL` and `DAILY_ALL`.
 
 ## The store pixel has a 28-day wall, and October fell through it
 
