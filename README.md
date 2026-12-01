@@ -4,49 +4,116 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | from 8 Sep 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat — every Meta campaign | 8 Sep – 1 Dec 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 1 Dec 2026: delivery came back. The account has spent ₹66,734.45
+lifetime and Air Light is still the whole story.**
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+The account spending limit that held delivery down at the September snapshot no
+longer binds. Month by month, from `DAILY_ALL`:
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+| Month | Spend | Days with delivery |
+|---|---|---|
+| September (from the 8th) | ₹14,406.77 | 17 of 23 |
+| October | ₹16,949.38 | 24 of 31 |
+| November | ₹35,119.12 | 28 of 30 |
+| December (1st, part-day) | ₹259.18 | 1 |
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+`STOP_REASON` stays `None`.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+> **Correction.** The previous cut's README put October at ₹18,477 and November at
+> ₹49,898. Both were wrong, and neither reconciled against that same cut's own
+> `ACCOUNT_SPEND` of ₹65,254.35 — the three months as stated summed to ₹82,782.
+> The table above is computed from `DAILY_ALL` and sums to `ACCOUNT_SPEND`
+> exactly. The page itself was never affected; it never used those numbers.
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**Air Light is the largest thing on this account.** Four campaigns under that name
+have taken **₹43,976 for 80 purchases, ₹549.70 each** — more than the quiz, the
+clinic and Dream Bat put together. It is carried as a fourth `GROUPS` entry
+(`airlight`), so the account tiles price it in its own currency alongside the
+others. The page's own figures:
+
+| Line | Spend | Result | Each |
+|---|---|---|---|
+| Air Light | ₹43,976 | 80 purchases | **₹549.70** |
+| Z-Bat Clinic | ₹10,136 | 11 sessions | ₹921.43 |
+| AI Bat Fit Quiz | ₹6,693 | 1,019 leads | ₹6.57 |
+| Dream Bat | ₹5,930 | 2 sales | ₹2,964.99 |
+
+The clinic gained an **eleventh** session this refresh without spending anything —
+late attribution onto days that are months old, which is why the whole window is
+re-pulled rather than appended to.
+
+**The quiz has not spent a rupee since 21 September — now 71 days.** All three quiz
+campaigns are still PAUSED at exactly ₹6,692.70 and 1,019 leads, with not even a
+late-attributed lead moving. `DAILY`, `REELS`, `PLACE` and `AGE` are therefore
+unchanged by this refresh; `DAILY` only gains zero rows so that its last row is
+still `SNAP_DAY`. The quiz remains the cheapest result on the account by two
+orders of magnitude, and it is switched off.
+
+**The late-November stall has resolved itself — the bid cap was a throttle, not a
+wall.** The previous cut reported delivery dead since 29 Nov and pointed at the
+₹400 bid cap set on `Air Light · Purchase (Copy)`'s ad set on **26 Nov at 9:49 am**
+(Abhijeet Lenka, Power Editor; `Copy 2` was switched off from the iOS app at
+7:13 am the same day). The decay was real — ₹1,215 on the 26th, ₹175 on the 27th,
+₹1.04 on the 28th, nothing on the 29th — but **the 30th took ₹1,220.92 for 5,643
+impressions and one purchase**, and 1 Dec is serving again (₹259.18 so far at the
+snapshot). So the campaign spent four days finding the auction at ₹400 rather than
+being locked out of it.
+
+It is still worth watching: ₹1,220.92 against a ₹1,500/day budget is the first
+full day it has used most of its allowance since the cap went on, and the two
+dead days in the middle of a live campaign are not free. If the pattern repeats,
+raise the cap.
+
+Because the page cannot read the activity log, it never names a cause it cannot
+see: the stop note states what the arrays show and points at the bid and budget
+settings. With the 30th and 1 Dec both serving, the trailing-dead-day detector
+finds no stop and the note does not render at all — as designed, it cleared itself.
+
+**Worth knowing:** the store pixel still records sales with no ad spend behind
+them. The shop keeps selling; it is the advertising that keeps stopping.
+
+## Two defects fixed in this refresh
+
+Both were introduced by the previous cut and are visible to the client:
+
+1. **Campaign and ad names rendered as `Air Light \u00b7 Purchase`.** The names in
+   `CAMPS`, `CAMPS_ALL` and `ADS_ALL` had been written with a doubled backslash, so
+   the JS string held a literal `\u00b7` instead of a `·`. Every row of the account
+   table and every creative table showed it. The arrays now carry the real
+   characters, as they did up to 29 Nov. **If you generate these arrays with a
+   script, do not `json.dumps` with `ensure_ascii=True` into a JS source file.**
+2. **The account table's total row disagreed with its own rows by ₹1,480.**
+   `ACCOUNT_SPEND` and `ALL_DAYS` are baked constants and had not been moved with
+   the data, so the footer showed the previous snapshot's total under eleven
+   refreshed rows. Both are now derived from `DAILY_ALL`: `ACCOUNT_SPEND` is the sum
+   of every row including `SNAP_DAY`, which is what makes it equal the sum of the
+   campaign rows, and `ALL_DAYS` runs 8 Sep – 1 Dec. **Move all four of
+   `SNAP_DAY`, `SNAP_TS`, `ACCOUNT_SPEND` and `ALL_DAYS` together, every time.**
+
+Two hand-written sentences that had gone stale were also made computed, so they
+cannot go stale again: the footer label said "All six" above eleven campaigns, and
+the result-column note named two fixed campaigns as blanks when only one still is
+(Dream Bat booked its first sale). Both now read off `CAMPS_ALL` and `DAILY_ALL`.
+
+## The store pixel has a 28-day wall, and October fell through it
+
+`ads_get_dataset_stats` will not return anything older than **28 days**. Because
+nobody refreshed between 29 September and today, the pixel data for
+**30 Sep – 2 Nov is gone for good** — it can never be recovered.
+
+`PIXEL` is therefore left exactly as it was: the 8–29 September block it was built
+for. Appending the 3–30 November window that *is* still available would put a
+34-day hole in the middle of the funnel table, and the page's "Period" row would
+silently add two disjoint windows together and call the result a period. That
+would be a worse lie than a table that is honestly dated.
+
+**If the pixel funnel matters to this client, the refresh has to run at least once
+every 28 days.** That is the only way to keep it.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
@@ -124,7 +191,8 @@ Meta's ~48h revisions — a part-day must never set a headline number.
 ### Store pixel
 
 Pull with `ads_get_dataset_stats`, `aggregation: "event"`, unix
-`start_time`/`end_time`; max lookback 28 days. Events are stamped **−07:00**, and
+`start_time`/`end_time`; **max lookback 28 days, hard.** Miss that window and the
+days are unrecoverable — see "The store pixel has a 28-day wall" above. Events are stamped **−07:00**, and
 an IST day D is the 24 buckets from (D−1) 12:00 through D 11:00. These counts
 cover all site traffic, not only visitors from ads, so they run ahead of the Meta
 lead count — the page says so.
