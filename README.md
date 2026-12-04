@@ -104,6 +104,11 @@ excluded from these checks on purpose.
   *Air Light · Purchase (Copy)* the day rows read ₹13,492.90 / 73,780 impressions against
   ₹13,477.28 / 73,676 from the ad rows — ₹15.62 and 104 impressions, 0.1%, the part-day
   accruing between two calls minutes apart. Everything paused agrees to the paisa.
+- `ACCOUNT_SPEND` is the sum of `DAILY_ALL`, not the sum of Meta's own campaign lifetime
+  headers, because the table footer has to add up to the column above it. On this refresh
+  the live campaign's lifetime header read ₹13,481.21 against ₹13,492.90 from its day rows
+  — ₹11.69, the same part-day accrual. Every paused campaign's header matches its day rows
+  to the paisa.
 - Result counts can differ by a few between the ad-level and day-level reads even on a
   paused campaign: adds to cart were +4 and +10 on two campaigns, leads +1 on two. These
   are Meta re-attributing, not a dropped row; the spend and impressions still match exactly.
