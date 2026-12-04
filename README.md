@@ -4,55 +4,68 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | from 8 Sep 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat — every Meta campaign | 8 Sep – 4 Dec 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 4 Dec 2026: the account is serving again, but the quiz is not.**
+The account spending limit that stopped everything on 26 September no longer bites — delivery
+resumed on 1 October and lifetime spend has gone from ₹14,406.77 to **₹66,972.58** across
+**11 campaigns** and 72 delivering days. `STOP_REASON` is now `null`, and the page works the
+rest out for itself: with an ACTIVE campaign serving on the snapshot day it prints no stop
+note at all.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+**The quiz has not spent since 21 September — 74 days.** It is still at exactly
+₹6,692.70 and 1,019 leads, so `DAILY`, `REELS`, `PLACE` and `AGE` are unchanged and were
+left alone rather than re-pulled. `DAILY` now carries explicit zero rows out to `SNAP_DAY`
+so the invariant holds; the long flat tail on the quiz day chart is the point.
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+**The account now sells four things, not three.** A new `airlight` group covers the four
+*Air Light* campaigns, which have become the account's main line:
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+| Group | Spend | Result | Each |
+|---|---|---|---|
+| Air Light bat | ₹44,214.17 | 82 sales | **₹539.20** |
+| Z-Bat Clinic | ₹10,135.73 | 11 ₹199 sessions | ₹921.43 |
+| AI Bat Fit Quiz | ₹6,692.70 | 1,019 leads | ₹6.57 |
+| Dream Bat | ₹5,929.98 | 2 sales | ₹2,964.99 |
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+Non-quiz spend is now **₹60,279.88** against the quiz's ₹6,692.70 — the quiz is a tenth of
+what the account is doing, so the quiz-only sections below describe a smaller and smaller
+slice of it. Worth saying to the client rather than letting the page look like a quiz report.
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**Dream Bat's cart problem finally broke a sentence.** The old account note named two
+campaigns by index and asserted Dream Bat had no sale; it has one now, and the sentence
+rendered as "and Dream Bat · Direct sales has ." It is computed now — which campaigns have
+no result, and why, is derived from the data. The table footer that read "All six" is
+derived too. **Do not hand-write campaign counts or campaign names into prose.**
+
+## The store pixel has a hole in it, and it cannot be filled
+
+`ads_get_dataset_stats` will not go back more than **28 days**. This report was last
+refreshed on 29 September and next on 4 December, so **1 October to 6 November is gone for
+good** — 29 days with no pixel rows, and no way to recover them. `PIXEL` jumps from
+2026-09-29 to 2026-11-07. **Refresh this report at least every 28 days or the pixel series
+loses another stretch permanently.**
+
+Two things about the pull itself:
+
+- **The event stamps moved from −07:00 to −08:00** when US daylight saving ended on
+  1 November 2026. A rule hard-coded to −07:00 would silently shift every day by an hour.
+  Parse the offset the stamp carries and bucket on the instant: an IST day D is the hourly
+  buckets whose UTC instant plus 5 hours falls on D, which reproduces the documented
+  “(D−1) 12:00 through D 11:00 at −07:00” rule exactly and survives the next DST change.
+- The event is called **`BatFitStarted`**, not `BatFitStart`. It maps to `BFS`.
+- A new event, **`Search`** (3 events), is not in `EV` and was deliberately not added:
+  adding a column to `EV` changes the width of every `PIXEL` row, including the historical
+  ones that can no longer be rebuilt.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
 The report used to cover the three quiz campaigns only, with the clinic and Dream
-Bat reduced to a footnote in an `OTHER` list. **That list is gone.** All six
-campaigns on account `1811409506889048` are now first-class: `CAMPS_ALL`,
+Bat reduced to a footnote in an `OTHER` list. **That list is gone.** Every
+campaign on account `1811409506889048` is first-class — eleven of them as at 4 Dec 2026: `CAMPS_ALL`,
 `DAILY_ALL` (a row per campaign per day) and `ADS_ALL` (a row per ad) drive a new
 account section at the top, and every campaign gets its own creative table.
 
@@ -84,6 +97,22 @@ rows and its ad rows must agree on spend, impressions, link clicks, page views,
 adds to cart, purchases and leads; and the three quiz campaigns in `DAILY_ALL`
 must reconcile against the quiz-only `DAILY` on both spend and leads. Reach is
 excluded from these checks on purpose.
+
+**Two tolerances the 4 Dec 2026 refresh had to allow, both on the live campaign:**
+
+- Ad-level and day-level reads of the same campaign drift while it is still serving. On
+  *Air Light · Purchase (Copy)* the day rows read ₹13,492.90 / 73,780 impressions against
+  ₹13,477.28 / 73,676 from the ad rows — ₹15.62 and 104 impressions, 0.1%, the part-day
+  accruing between two calls minutes apart. Everything paused agrees to the paisa.
+- Result counts can differ by a few between the ad-level and day-level reads even on a
+  paused campaign: adds to cart were +4 and +10 on two campaigns, leads +1 on two. These
+  are Meta re-attributing, not a dropped row; the spend and impressions still match exactly.
+
+**A campaign-level pull can miss the part-day the account series already has.** On this
+refresh the campaign call returned no 4 December row for the live campaign while the account
+call reported ₹12.35 on 77 impressions for it, and a re-pull minutes later gave ₹19.80 on
+127. Without the re-pull the page would have printed a delivery-stop note that was not
+true. **Always check the live campaigns against the account's own `SNAP_DAY` row.**
 
 ## Shape
 
