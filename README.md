@@ -9,44 +9,33 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 16 Dec 2026: delivery came back on 1 October and the account has
+spent 5.4x what it had at the last snapshot.** Lifetime account spend is
+**₹77,659.49** against ₹14,406.77 on 29 September. The account spending limit that
+had stopped everything was raised or removed at some point after 26 September —
+`STOP_REASON` is no longer `account_spend_limit_reached`.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+**The account has moved on to a new product, Air Light.** Four Air Light purchase
+campaigns have taken **₹54,900.70 for 104 purchases, ₹527.90 each** — more than
+two thirds of everything this account has ever spent, and the only line selling at
+any scale. They are tracked as a fourth group, `airlight`, alongside `quiz`,
+`clinic` and `dream`.
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+**Only one campaign is ACTIVE** — `Air Light · Purchase · India · ₹1000/day ·
+Oct 2026 – Copy` on ₹1,200/day. It served nothing on 15 or 16 December because
+**it was switched off by hand on 14 December at 7:20 pm (Ads Manager app, actor
+Abhijeet Lenka) and switched back on at 8:09 am on 16 December (Power Editor)** —
+nine minutes after this snapshot was taken. The page says so itself from
+`STOP_REASON`; do not hand-write that note.
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+**The quiz has not moved at all.** Nine refreshes now at exactly ₹6,692.70 and
+1,019 leads — not even a late-attributed lead. All three quiz campaigns read
+PAUSED. The quiz-only arrays (`DAILY` spend/leads, `REELS`, `PLACE`, `AGE`) are
+unchanged; `DAILY` only gained zero rows so its last row is still `SNAP_DAY`.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
-
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**The shop keeps selling without the quiz.** Over the 28 days to 16 December the
+store pixel recorded 26,132 page views, 1,831 adds to cart, 759 checkouts and
+**151 purchases**, plus 381 quiz starts and 134 leads from organic traffic alone.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
@@ -108,6 +97,9 @@ Patch the arrays, nothing else:
 | `AGE` | `[band, gender, spend, impressions, lpv, leads]` |
 | `PIXEL` | `[date, ...counts in EV order]` — `EV` names the events |
 | `SNAP_DAY` | the still-running day; `SNAP_TS` the snapshot stamp |
+| `CAMPS_ALL` | `[id, label, group, status, dailyBudget, resultKind, lifetimeReach]` |
+| `DAILY_ALL` | `[campIdx, date, spend, impressions, reach, linkClicks, lpv, atc, purchases, leads]` |
+| `ADS_ALL` | `[name, campIdx, status, spend, impressions, reach, linkClicks, lpv, atc, purchases, leads]` |
 
 **The last `DAILY` row must be `SNAP_DAY`.** The page treats that day as still
 accruing: it is shown separately, labelled "so far", and excluded from every
@@ -132,3 +124,28 @@ lead count — the page says so.
 `ClinicBookOpened`, `ClinicSlotPicked` and `Schedule` began firing on 12 Sep 2026
 (the clinic booking flow) and are carried in `PIXEL`; the funnel note mentions
 them automatically once they have volume.
+
+**`PIXEL` stays on the quiz's own window (8–29 Sep) and cannot be extended.**
+Meta retains dataset event stats for **28 days only**, so October and early
+November can never be re-pulled — that data is gone for good. Appending only the
+last 28 days would leave a seven-week hole in the middle of the table and make
+the "Period" row the sum of two disjoint windows, which would read as a real
+figure and is not one. The page now states the window it covers and says why,
+from `PIXEL`'s own first and last dates. If the store funnel matters going
+forward, the fix is to snapshot `ads_get_dataset_stats` on a schedule, not to
+backfill.
+
+## `STOP_REASON` is now an object
+
+It used to be the plain string `"account_spend_limit_reached"`. It is now
+`{kind, ...}` so the page can tell a billing stop from a deliberate pause:
+
+    {kind: "manually_paused", pausedOn: "...", resumedOn: "..."}
+    {kind: "account_spend_limit_reached"}
+    null
+
+A plain string is still accepted and read as `kind`. **This matters because the
+stop note used to assert "Nobody paused anything — the activity log shows no
+status or budget change" unconditionally**, which was false the moment somebody
+did pause something. That sentence is now behind the `kind` check. Always read
+the activity log before setting it.
