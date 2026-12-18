@@ -4,49 +4,75 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | from 8 Sep 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat - every Meta campaign | from 8 Sep 2026, rolling (now to 18 Dec) | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 18 Dec 2026: the account is running again, and it is selling bats.**
+The spending limit that had the account dark at the end of September was lifted;
+delivery resumed on **1 Oct** and has run, with gaps, ever since. `STOP_REASON` is
+back to `None` and the page has cleared its own stop note.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+**The account pivoted.** What it now spends money on is a direct-sale bat called
+**Air Light**, on four campaigns that did not exist at the last snapshot:
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+| Campaign | Spend | Purchases | Each | Status |
+|---|---|---|---|---|
+| Air Light - Purchase (Copy) | Rs 27,746.70 | 63 | Rs 440.42 | **live** |
+| Air Light - Purchase - Oct | Rs 21,613.12 | 31 | Rs 697.20 | paused |
+| Air Light - Purchase (Copy 2) | Rs 8,898.50 | 17 | Rs 523.44 | paused |
+| Air Light - Bid cap test Rs 340/Rs 320 | Rs 209.65 | 2 | Rs 104.83 | paused |
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+Air Light is **Rs 58,467.97 for 113 sales, Rs 517.42 each** - 72% of everything the
+account has ever spent, and it needed a fourth group (`airlight`) in `GROUPS` so its
+spend is not filed under Dream Bat. `Air Light - Hook1` is the workhorse across every
+one of them; in the live campaign it is at **Rs 395.24 a sale** against Hook3's
+Rs 2,046.22.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+**Cost per sale is falling as the copies iterate**: Rs 697.20 (Oct) to Rs 523.44
+(Copy 2) to Rs 440.42 (Copy, live). The Rs 209.65 bid-cap test is too small to read -
+2 sales - but it is the cheapest line on the board and worth a real budget.
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**Dream Bat finally sold.** It closed at Rs 2,981.94 for **1 purchase** on 13 Oct -
+the cart problem flagged at the last snapshot was real but not total. Its successor
+`Dream - No AI Bat test` took Rs 2,948.04 for 1 more. Together the Dream group is
+Rs 5,929.98 for 2 sales, **Rs 2,964.99 each** - six times what Air Light pays.
+
+**The clinic stopped.** `Clinic - Parel Rs 199 sessions` ran to 12 Oct and closed at
+Rs 9,298.21 for 11 sessions (Rs 845.29 each, against a Rs 199 ticket). Meta
+late-attributed a **ninth September purchase** to 25 Sep after publication, which is
+why its September figure moved. Nine new `Clinic Rs 199 - Reel ...` creatives ran in
+October and none beat `Video 4 - Copy 3 Local offer`. `Clinic - Parel Rs 199 (Copy)`
+spent Rs 837.52 across 2-3 Nov and sold nothing.
+
+**The quiz never came back.** All three quiz campaigns are still PAUSED, still at
+exactly **Rs 6,692.70 and 1,019 leads**, unmoved since 21 September - now 88 days
+dark. `DAILY`, `REELS`, `PLACE`, `AGE` and `PIXEL` are unchanged from the last
+snapshot because the underlying numbers are unchanged, not because they were skipped.
+
+> **But the quiz is still producing leads for free.** The store pixel over the last
+> 28 days (20 Nov - 17 Dec) records **409 `BatFitStarted` and 154 `Lead` events, a
+> 37.7% completion rate, on zero quiz ad spend.** The quiz page is still on the site
+> and people are still finding it. At the Rs 6.57 a lead the quiz used to pay, 154
+> leads is about Rs 1,000 of value a month that nobody is paying for. Worth telling
+> the client before deciding the quiz is finished.
+
+The same 28 days of store pixel: 28,010 PageView, 15,546 ViewContent, 1,954 AddToCart,
+827 InitiateCheckout, **179 Purchase**, 45 ClinicBookOpened. The shop is busy.
+
+## The store pixel cannot be back-filled
+
+`ads_get_dataset_stats` has a **hard 28-day lookback**. `PIXEL` holds 8-29 Sep, and
+1 Oct - 19 Nov can no longer be fetched from Meta by any call this report can make.
+That window is gone unless it was captured at the time.
+
+`PIXEL` was therefore **left at its September window on purpose**. It drives the quiz
+funnel table - page views to quiz starts to leads to cart to orders - and appending
+the last 28 days would mix 28,010 page views of Air Light bat traffic into a funnel
+whose denominator is supposed to be quiz traffic. The period start rate would collapse
+from a real number to a meaningless one. If the store pixel deserves to be on the page,
+it needs its own section, not these rows.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
@@ -113,6 +139,19 @@ Patch the arrays, nothing else:
 accruing: it is shown separately, labelled "so far", and excluded from every
 headline total and from the blended cost per lead. That is the guard against
 Meta's ~48h revisions — a part-day must never set a headline number.
+
+### Two rendering rules the long window forced
+
+- **`DAILY` still runs to `SNAP_DAY`** - the invariant is intact - but the quiz has
+  been dark since 21 Sep, so ~88 of its rows are zeros. The day-by-day bars and table
+  now **fold a run of consecutive dead days into one row** ("22 Sep - 17 Dec - 87 dark
+  days"). This is rendering only: `DAILY` keeps every row, `SNAP_DAY` always keeps its
+  own row, and no total changes.
+- **The campaign count is read from `CAMPS_ALL.length`**, not written out. The masthead,
+  the account intro and the table's total row said "six" / "All six"; there are eleven
+  campaigns now. Likewise the note explaining the blanks in the result column is derived
+  from which campaigns have spend and which have results - it named campaigns 4 and 5 by
+  hand and both had moved on.
 
 ### Checks that must pass before publishing
 
