@@ -9,44 +9,46 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 22 Dec 2026: delivery resumed, and the account has moved on from the
+quiz.** The spending limit that stopped it in September was cleared and the account has
+taken a further **₹67,796.81** since, bringing lifetime spend to **₹82,203.58**.
+Almost all of it went to a product line that did not exist at the last snapshot:
+**Air Light**, four purchase campaigns that have spent **₹59,445.17 for 113 sales
+(₹526.06 each)**. `STOP_REASON` is now `None` - Meta reports no spend-limit block.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+| Product line | Campaigns | Spend | Results | Each |
+|---|---|---|---|---|
+| Air Light (bats, direct) | 4 | ₹59,445.17 | 113 sales | **₹526.06** |
+| Z-Bat Clinic (₹199 sessions) | 2 | ₹10,135.73 | 11 sessions | ₹921.43 |
+| AI Bat Fit Quiz (leads) | 3 | ₹6,692.70 | 1,019 leads | ₹6.57 |
+| Dream Bat (bats, direct) | 2 | ₹5,929.98 | 2 sales | ₹2,964.99 |
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+By month: Sep ₹14,406.77 (9 purchases), Oct ₹16,949.38 (18), Nov ₹35,124.09 (67),
+Dec to the 21st ₹15,723.34 (32). The best Air Light line is
+`Air Light - Hook1`; in the live campaign it has taken ₹16,707.66 for 42 sales at
+**₹397.80**, the cheapest sale on the account at any volume.
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+**The quiz has not spent since 21 September.** Three months of `DAILY` rows are now
+explicit zeros. It closes at ₹6,692.70 and 1,019 leads, unchanged across every refresh
+since - not even a late-attributed lead has moved. `PLACE` and `AGE` are byte-identical
+to the last snapshot for the same reason, and both still reconcile exactly.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+> **The report is named after a campaign that is dead.** The page is titled around the
+> AI Bat Fit Quiz and its placement, age and pixel sections are quiz-only, because the
+> quiz is the only funnel with site events behind it. The quiz is now 8% of lifetime
+> spend. The account section above it carries all eleven campaigns, so nothing is
+> hidden - but whether the quiz should keep the detailed sections while Air Light gets
+> only a campaign row is a product decision, not a refresh decision. Flagged, not acted on.
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**Delivery has stalled again since 18 December.** The live campaign took ₹1,189.60 on
+the 18th, then ₹19.38, ₹0.00 and ₹0.01 on the 19th-21st, and nothing yet on the
+22nd. This time Meta gives **no** reason: the ad set is ACTIVE with a ₹400 bid cap and
+only a `common_campaign_marketing_message_subscriber_pool_automation_off` warning, which
+is not a delivery blocker, and the activity log records no status or budget change since
+10 December - only an **Account billed ₹1** event at 6:43 am on the 22nd, which looks
+like a payment retry. **Check the payment method and prepaid balance in Ads Manager.**
+Because the trailing days are ₹0.01 rather than exactly zero, the page's own stop
+detector only counts the 22nd; read the daily bars, not just the note.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
