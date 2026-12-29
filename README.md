@@ -4,49 +4,64 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | from 8 Sep 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat — every Meta campaign | 8 Sep – 29 Dec 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 29 Dec 2026: delivery resumed, and the account is no longer the quiz.**
+The account spending limit that stopped everything after 25 Sep has been lifted -
+`STOP_REASON` is back to `None` and the page's stop note clears itself. Lifetime spend
+is now **Rs 93,531.83 across 11 campaigns and 113 days**, up from Rs 14,406.77 and six
+campaigns at the last snapshot.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+**Air Light is the engine now.** Four Air Light purchase campaigns have taken
+**Rs 70,773.42 for 148 sales at Rs 478.18** - more than seven times what the quiz ever
+spent, and the only line on the account buying results at a sane price.
+`Air Light - Purchase - India - Rs1000/day - Oct 2026 - Copy` is the one live campaign
+(Rs 1,200/day, ACTIVE, delivery `active`): Rs 40,052.15 for 98 sales at **Rs 408.70**, its
+best creative `Air Light - Hook5` at **Rs 364.70** a sale across Rs 18,968.89. The earlier
+Oct campaign did 31 sales at Rs 697.20 and `Copy 2` 17 at Rs 523.44, so cost per sale has
+roughly halved as the line has been iterated. The Rs 340/Rs 320 bid-cap test ran three
+days for Rs 209.65 and two sales and was stopped.
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+**The quiz is finished, and the page says so on its own.** All three quiz campaigns are
+PAUSED and have not spent since **21 September** - **99 days dark**, still exactly
+Rs 6,692.70 and 1,019 leads, unmoved across every refresh since. The quiz-only arrays
+(`DAILY`, `REELS`, `PLACE`, `AGE`) are therefore **unchanged in this refresh**, verified
+against a fresh pull rather than assumed: the three campaigns' lifetime spend, leads and
+reach all come back identical to the paisa. `DAILY` is extended with explicit zero rows
+to `SNAP_DAY` so the darkness stays visible as data.
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+**The clinic and Dream Bat both stopped too.** Clinic - Parel Rs199 ran to 12 Oct for
+Rs 9,298.21 and **11 sessions** (Rs 845.29 each), and its Copy campaign - previously "built
+and never switched on" - did finally run, on 2-3 Nov, taking **Rs 837.52 for no session at
+all**. Dream Bat Direct Sales closed at Rs 2,981.94 for **one** sale, and the
+`Dream - No AI Bat Test` follow-up at Rs 2,948.04 for **one** more. Between them the two
+Dream lines spent **Rs 5,929.98 for 2 sales** against 41 site leads and 170 adds to cart -
+the cart problem the last snapshot flagged on Dream Bat is now confirmed across both.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+**Air Light is a fourth product line, so it gets its own group.** `GROUPS` gained an
+`airlight` entry (sells "Air Light bats, direct", unit "sale"). Folding it into Dream Bat
+would have put Rs 70,773 of a different product under the wrong name. `CAMPS_ALL` keeps
+indexes 0-5 exactly as published and appends 6-10, so no historical `DAILY_ALL` or
+`ADS_ALL` row re-labels itself.
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**Four hard-coded strings had to be derived.** The page's claim that every sentence comes
+from the arrays was not quite true: `"Six campaigns have run on this account"`,
+`" - 6 campaigns - "` in the masthead, `"All six"` in the table footer, and the
+`acct-note` sentence naming `CAMPS_ALL[4]` and `CAMPS_ALL[5]` by index were all literals.
+With 11 campaigns the first three read wrong, and the fourth asserted that the Clinic Copy
+campaign "was built and never switched on" (it has since spent) and that Dream Bat had
+"not one sale yet" (it has one) - which collapsed its sentence to
+`"Dream Bat - Direct sales has ."`. All four now compute from `CAMPS_ALL`/`GROUPS`.
+
+**The store pixel is the one thing this refresh cannot bring forward.**
+`ads_get_dataset_stats` allows a **28-day lookback**, so the October and November buckets
+are permanently out of reach and the series cannot be made continuous. `PIXEL` is
+therefore left exactly as published, ending 29 Sep, and the quiz funnel it feeds is
+labelled as the quiz-era funnel. **If the client wants a continuous site funnel, the
+pixel has to be pulled on a schedule** - a backfill is not possible after 28 days.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
