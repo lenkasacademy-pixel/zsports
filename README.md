@@ -4,49 +4,66 @@ Client-facing Meta ads reports for **Shah Sports Tech Private Limited** (Z-Bat).
 
 | Report | Period | Live |
 |---|---|---|
-| Z-Bat — every Meta campaign | from 8 Sep 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
+| Z-Bat — every Meta campaign | 8 Sep 2026 – 31 Dec 2026, rolling | [index.html](https://lenkasacademy-pixel.github.io/zsports/) |
 
 Source: Meta Ads API, ad account `1811409506889048` (zbats), plus store pixel
 dataset `1380826504029254`. Figures are in the advertiser's time zone, currency INR.
 
-**Status as of 29 Sep 2026: the account has been dark for three full days, and
-Meta now says why.** Both ACTIVE campaigns (the Clinic and Dream Bat, ₹1,100/day
-between them) report delivery `off` with substatus
-**`account_spend_limit_reached`**. The ad account has hit its **account spending
-limit** — lifetime spend is ₹14,406.77 — which also explains why the 25th took
-only ₹16.26 before stopping and why Meta has billed nothing since 26 Sep. It is
-a limit on the account, not a fault in the campaigns. **Raise or remove the account
-spending limit on `1811409506889048` (Billing → Payment settings) and delivery
-resumes.** The exact limit value cannot be read through the API tools used here;
-check it in Ads Manager.
+**Status as of 31 Dec 2026: the spending limit is gone and the account has spent
+₹95,903.79 — but the quiz has not run since 21 September.** The account spending limit
+that stopped everything in late September was raised or removed; delivery resumed on
+14 October and has continued through December. `STOP_REASON` is back to `None`.
 
-The activity log is still empty since the 26 Sep billing event (₹16.30 for the
-25th): no status, budget or limit change has been logged. The page carries the
-reason as `STOP_REASON` in `zs_data.py`; set it to `None` once delivery resumes.
+**Every campaign now reads PAUSED, and one of them spent money today anyway.**
+`Air Light · Purchase · Oct 2026 – Copy` (`120253876814030067`) reports
+`effective_status: PAUSED` with delivery `off`, and still took **₹157.66 on 31 December**
+after ₹1,181.39 on the 30th. This is exactly the trap this README has warned about since
+September — *a PAUSED status does not mean a campaign is finished; always re-pull the
+days.* Most likely it was paused this morning after spending. Because no campaign is
+ACTIVE, the page's delivery-stop note correctly stays silent: nothing is stopped, it is
+all deliberately paused.
 
-**Worth knowing while the ads are off:** the store pixel still records sales with
-no ad spend behind them (27 Sep: 7 raw Purchase events). The shop is still
-selling; it is the advertising that has stopped.
+**A whole new product line appeared: Air Light.** Four campaigns have taken
+**₹73,145.38 for 150 purchases, ₹487.64 each** — more than five times what the quiz ever
+spent, and now 76% of all account spend. `Air Light · Purchase · Oct 2026 – Copy` is the
+best of them at ₹424.24 a sale on ₹42,424.11. They needed a fourth entry in `GROUPS`
+(`key:"air"`); a campaign whose group key matches no `GROUPS` entry is silently dropped
+from the account view, so that entry is not optional.
 
-**All three quiz campaigns read PAUSED and none has spent since 21 September** —
-eight refreshes now at exactly ₹6,692.70 and 1,019 leads, with not even a
-late-attributed lead moving. They also read PAUSED on 20 and 21 September while
-spending, so do not assume a PAUSED status means a campaign is finished — always
-re-pull the days, and re-pull the days either side of the last snapshot too
-(Meta revised both of those days up by ₹0.28 after they were published). The page
-works all of this out from `CAMPS` status and the `DAILY` rows and says it in its
-own words — do not hand-write a note about it.
+**The quiz is frozen — nine refreshes at exactly ₹6,692.70 and 1,019 leads.** Not even a
+late-attributed lead has moved. Its last day with delivery was 21 September. The
+quiz-only arrays (`DAILY`, `REELS`, `PLACE`, `AGE`) are therefore unchanged, and they
+still reconcile against each other and against the three quiz campaigns in `DAILY_ALL`.
 
-**Dream Bat** is at ₹1,337.01 over three days: 222 landing page views, 36 adds to
-cart, 14 site leads, **still no purchase**. That is the quiz funnel's old cart
-problem appearing again on a campaign that does not touch the quiz — worth
-flagging before it spends more. The clinic is at ₹6,377.06 and **8 purchases**.
-Neither has moved since the 25th because neither has served anything.
+**`SNAP_DAY` is 31 Dec, and the quiz has no row for it.** The part-day guard exists to
+stop an unsettled day setting a headline; the quiz has no unsettled day, because it has
+not delivered in 101 days. Padding `DAILY` out to 31 December with 93 zero rows would
+have made the page report the quiz as a 115-day run and filled its chart with empty bars —
+a worse distortion than the one the rule guards against. So the quiz sections cover the
+quiz's own run and `PART` is `null`, which the page already handles everywhere, and the
+footer says so in its own words. **The moment the quiz delivers again, `DAILY` must be
+extended to `SNAP_DAY` and the invariant applies as written.**
 
-Non-quiz spend on this account is now ₹7,714.07, more than the quiz has ever
-spent (₹6,692.70). When the quiz is dark, this report describes a smaller and
-smaller share of what the account is doing — worth saying to the client rather
-than letting the page look idle.
+**The clinic and Dream Bat both stopped.** The clinic closed at ₹10,135.73 across two
+campaigns for 11 sessions (₹921.43 each), last delivery 12 October. Dream Bat closed at
+₹5,929.98 across two campaigns for **2 sales** — the ₹199-clinic funnel's old cart problem,
+still unsolved, now on ₹5,930 of spend. `Clinic · Parel ₹199 (Copy)` took ₹837.52 over two
+days in November without a single sale.
+
+**The store pixel could not be refreshed.** `ads_get_dataset_stats` allows a maximum
+28-day lookback, so 30 Sep – 3 Dec can no longer be read and never will be. Appending only
+the 28 days that are available would leave a 64-day hole in a day-by-day table whose
+"Period" row sums every row shown, mixing September quiz traffic with December bat-sales
+traffic and producing quiz start and completion rates that mean nothing. `PIXEL` is
+therefore left at its September window, which is the window the quiz actually ran in.
+For reference, the 28 days to 31 Dec carried 30,314 page views, 441 quiz starts,
+157 leads, 2,356 adds to cart, 954 checkouts and **224 purchases** — the shop is busy, it
+is simply not the quiz. **Whether the funnel section should become an all-site funnel with
+its own date range is a page change, not a refresh, and needs a human.**
+
+Note the event timestamps are stamped **−08:00** in December, not −07:00: the source
+switched off daylight saving. An IST day is still the same 24 real hours, so the bucket
+window shifts by one — `(D−1) 11:00` through `D 10:00` on a −08:00 stamp.
 
 ## Every campaign is tracked (changed 25 Sep 2026)
 
